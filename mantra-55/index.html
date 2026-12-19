@@ -268,7 +268,8 @@ function parseYmd(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-
 
 let S = null;
 try{S = JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S || !Array.isArray(S.profiles)) S = {active:0, guide:true, profiles:[{name:'Marcos'},{name:'Sister'}]};
+if(!S || !Array.isArray(S.profiles)) S = {active:0, guide:true, profiles:[{name:'Marcos'},{name:'Mayra'}]};
+S.profiles.forEach(p=>{ if(p.name==='Sister') p.name='Mayra'; });
 function save(){try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){}}
 function roll(p){
   p.history = p.history || [];
