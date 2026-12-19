@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rainbow Frets</title>
+<meta name="claude:search" content="Rainbow Frets is a guitar solo helper. Add a song by YouTube link or name and AI finds its key, chords and the best scale to solo with, then a rainbow fretboard shows every note to play, by position box, with chord tones lit up while a backing loop plays. Songs are saved in a list. Bold brutalist look with thick black borders and bright flat colors, like a scale chart or jam track app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#000000,#f5f5f5);--mute:light-dark(#555555,#b5b5b5);--soft:light-dark(#f1f1f1,#1d1d1d);--wood:light-dark(#2a1c12,#1a120c);--fret:#c9ccd1;--str:#e8d9b5;
+--d1:#ff3b3b;--d2:#ff8a00;--d3:#ffd400;--d4:#00c853;--d5:#00a3ff;--d6:#4b3bff;--d7:#b23bff;--bn:#ff2fa8;--b:3px solid var(--ink);--sh:5px 5px 0 var(--ink)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;margin:0;line-height:1.05}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--d6);outline-offset:3px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.btn{min-height:48px;padding:0 20px;border:var(--b);box-shadow:var(--sh);background:var(--c,var(--bg));color:var(--fg,var(--ink));font-weight:800;transition:transform .08s,box-shadow .08s}
+.btn:active,.btn[aria-pressed=true]{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.5;cursor:wait}
+.chip{min-width:44px;min-height:44px;padding:0 10px;border:var(--b);background:var(--bg);font-weight:800}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+select,input[type=text],input[type=number],input:not([type]){min-height:48px;border:var(--b);background:var(--bg);padding:0 12px;font-size:16px;font-weight:700}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap tw">
+    <h1 class="logo">RAINBOW<br>FRETS</h1>
+    <p class="tag">Add a song. Get its scale. Solo over it.</p>
+  </div>
+  <div class="rb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</header>
+<style>
+header{border-bottom:var(--b)}
+.tw{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;padding-top:22px;padding-bottom:16px}
+.logo{font-size:clamp(44px,9vw,84px);letter-spacing:-1px}
+.tag{margin:0;font-weight:800;font-size:clamp(18px,2.6vw,24px);max-width:17ch;text-align:right}
+.rb{display:grid;grid-template-columns:repeat(7,1fr);height:14px;border-top:var(--b)}
+.rb i:nth-child(1){background:var(--d1)}.rb i:nth-child(2){background:var(--d2)}.rb i:nth-child(3){background:var(--d3)}.rb i:nth-child(4){background:var(--d4)}.rb i:nth-child(5){background:var(--d5)}.rb i:nth-child(6){background:var(--d6)}.rb i:nth-child(7){background:var(--d7)}
+@media(max-width:600px){.tag{text-align:left}}
+</style>
+
+<section class="wrap find" aria-label="Add a song">
+  <form id="fForm" class="fbox">
+    <label for="q" class="fl">Add a song: YouTube link or song name</label>
+    <div class="frow">
+      <input id="q" name="q" autocomplete="off" placeholder="https://youtube.com/watch?v=...  or  Song title, Artist">
+      <button class="btn" id="fBtn" type="submit" style="--c:var(--d1);--fg:#fff">Find the solo scale</button>
+    </div>
+    <p id="fMsg" class="fmsg" role="status" aria-live="polite"></p>
+  </form>
+
+  <article id="res" class="res" hidden>
+    <div class="rhead">
+      <div>
+        <p id="rSong" class="rsong"></p>
+        <h2 id="rScale" class="rscale"></h2>
+        <p id="rConf" class="rconf"></p>
+      </div>
+      <div class="racts">
+        <a id="rYt" class="btn lbtn" target="_blank" rel="noopener" style="--c:var(--d3);--fg:#000">Play it on YouTube</a>
+        <button id="rSave" class="btn" type="button" style="--c:var(--d4);--fg:#000">Save to my songs</button>
+      </div>
+    </div>
+    <p id="rWhy" class="rwhy"></p>
+    <dl class="facts">
+      <div><dt>Chords</dt><dd id="rChords"></dd></div>
+      <div><dt>Key</dt><dd id="rKey"></dd></div>
+      <div><dt>Tuning</dt><dd id="rTun"></dd></div>
+      <div><dt>Tempo</dt><dd id="rBpm"></dd></div>
+    </dl>
+    <div id="rAlt" class="alt"></div>
+    <ul id="rTips" class="tips"></ul>
+    <p id="rSrc" class="src"></p>
+  </article>
+</section>
+<style>
+.find{padding-top:26px}
+.fl{display:block;font-weight:800;margin-bottom:8px}
+.frow{display:flex;flex-wrap:wrap;gap:12px}
+.frow input{flex:1 1 320px}
+.fmsg{min-height:1.5em;margin:10px 0 0;font-weight:700}
+.load{display:inline-block;width:14px;height:14px;margin-right:8px;border:3px solid var(--ink);border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(1turn)}}
+.res{margin-top:16px;border:var(--b);box-shadow:var(--sh);padding:18px}
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
+.rsong{margin:0;font-weight:800;color:var(--mute)}
+.rscale{font-size:clamp(30px,5vw,48px)}
+.rconf{margin:4px 0 0;font-weight:700;font-size:15px;color:var(--mute)}
+.racts{display:flex;flex-wrap:wrap;gap:12px;align-items:start}
+.lbtn{display:inline-flex;align-items:center;text-decoration:none}
+.rwhy{margin:14px 0 0;max-width:70ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin:16px 0 0;border:var(--b)}
+.facts div{padding:10px 12px;border-right:var(--b)}
+.facts div:last-child{border-right:0}
+.facts dt{font-size:14px;font-weight:800;color:var(--mute)}
+.facts dd{margin:0;font-weight:800;font-size:19px}
+@media(max-width:640px){.facts div{border-right:0;border-bottom:var(--b)}.facts div:last-child{border-bottom:0}}
+.alt{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;font-weight:700}
+.tips{margin:14px 0 0;padding-left:20px;max-width:75ch}
+.tips li{margin:4px 0}
+.src{margin:12px 0 0;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 14px}
+.src a{font-weight:700}
+</style>
+
+<section class="wrap board" aria-label="Fretboard">
+  <div class="bh">
+    <h2 id="bTitle" class="btitle">A minor pentatonic</h2>
+    <p class="bsub">Every dot is a note that fits. Red dots are home. Pick a position to learn one box at a time.</p>
+  </div>
+  <div class="ctl">
+    <div class="grp"><span class="gl">Key</span><div id="keys" class="chips" role="group" aria-label="Scale root"></div></div>
+    <div class="grp row">
+      <label class="sel"><span class="gl">Scale</span><select id="scale"></select></label>
+      <label class="sel"><span class="gl">Tuning</span><select id="tun"></select></label>
+      <label class="sel"><span class="gl">Dots show</span><select id="lab"><option value="note">Note names</option><option value="int">Intervals</option><option value="none">Colors only</option></select></label>
+      <label class="sel"><span class="gl">Frets</span><select id="nfr"><option value="15">0 to 15</option><option value="22">0 to 22</option></select></label>
+      <label class="chk"><input type="checkbox" id="lefty"> Left-handed</label>
+    </div>
+    <div class="grp"><span class="gl">Position</span><div id="pos" class="chips" role="group" aria-label="Position box"></div></div>
+  </div>
+  <div class="scroll fbwrap"><div id="fb" class="fb" role="grid" aria-label="Guitar fretboard"></div></div>
+  <div id="legend" class="legend"></div>
+</section>
+<style>
+.board{padding-top:34px}
+.btitle{font-size:clamp(32px,5.5vw,52px)}
+.bsub{margin:8px 0 0;max-width:70ch;color:var(--mute);font-weight:700}
+.ctl{display:grid;gap:14px;margin:18px 0}
+.grp{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.grp.row{align-items:end}
+.gl{display:block;font-weight:800;font-size:14px;color:var(--mute);min-width:62px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.sel{display:grid;gap:4px}
+.chk{display:flex;align-items:center;gap:8px;min-height:48px;font-weight:800;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--d6)}
+.fbwrap{border:var(--b);box-shadow:var(--sh);background:var(--wood)}
+.fb{--n:16;display:grid;grid-template-columns:52px repeat(calc(var(--n) - 1),minmax(52px,1fr));min-width:calc(var(--n) * 54px);position:relative;padding:10px 0 0}
+.fb.lefty{direction:rtl}
+.cell{position:relative;height:44px;display:grid;place-items:center;border-right:4px solid var(--fret)}
+.cell::before{content:"";position:absolute;left:0;right:0;top:50%;height:var(--sw,2px);background:var(--str);transform:translateY(-50%)}
+.fb.lefty .cell{border-right:0;border-left:4px solid var(--fret)}
+.cell.f0{border-right:9px solid #f3efe6;background:light-dark(#3a2a1d,#241912)}
+.fb.lefty .cell.f0{border-right:0;border-left:9px solid #f3efe6}
+.dot{position:relative;z-index:1;width:36px;height:36px;border-radius:50%;border:3px solid #000;display:grid;place-items:center;font-weight:800;font-size:13px;line-height:1;background:var(--dc);color:var(--dt);cursor:pointer;padding:0;transition:opacity .15s,transform .1s}
+.dot.root{width:40px;height:40px;border-width:4px;font-size:14px}
+.dot.dim{opacity:.16}
+.dot.ct{box-shadow:0 0 0 4px #fff,0 0 0 7px #000}
+.dot.hit{transform:scale(1.28)}
+.mark{grid-column:auto;height:30px;display:grid;place-items:center;color:#f3efe6;font-weight:800;font-size:13px;direction:ltr}
+.mark b{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 4px;background:#f3efe6;color:#000;border-radius:3px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.lg{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:var(--b);font-weight:800;font-size:15px}
+.lg i{width:26px;height:26px;border-radius:50%;border:3px solid #000;background:var(--dc);display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--dt)}
+@media (prefers-reduced-motion:reduce){.dot,.btn,.load{transition:none;animation:none}}
+</style>
+
+<section class="wrap jam" aria-label="Jam">
+  <h2 class="jt">Jam over it</h2>
+  <p class="bsub">Type the chords, press Backing loop, and solo. Dots with a white ring are the notes of the chord playing right now: land on those and your solo sounds like it belongs.</p>
+  <div class="jrow">
+    <label class="sel grow"><span class="gl">Chords (one bar each)</span><input id="chordsIn" autocomplete="off" placeholder="Am G F E"></label>
+    <label class="sel"><span class="gl">Tempo</span><input id="bpm" type="number" min="40" max="220" value="90" inputmode="numeric" style="width:110px"></label>
+  </div>
+  <div class="jrow">
+    <button id="loop" class="btn" type="button" style="--c:var(--d6);--fg:#fff" aria-pressed="false">Backing loop</button>
+    <button id="drone" class="btn" type="button" style="--c:var(--d5);--fg:#000" aria-pressed="false">Root drone</button>
+    <button id="runBox" class="btn" type="button" style="--c:var(--d2);--fg:#000" aria-pressed="false">Play the position</button>
+  </div>
+  <div id="bars" class="bars" aria-live="off"></div>
+  <p id="jMsg" class="fmsg" role="status" aria-live="polite"></p>
+</section>
+<style>
+.jam{padding-top:40px}
+.jt{font-size:clamp(30px,5vw,44px)}
+.jrow{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;align-items:end}
+.grow{flex:1 1 280px}
+.grow input{width:100%}
+.bars{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.bar{min-width:72px;padding:10px 14px;border:var(--b);font-family:"Archivo Black",sans-serif;font-size:22px;text-align:center;background:var(--bg)}
+.bar.on{background:var(--ink);color:var(--bg)}
+.bar.bad{border-style:dashed;color:var(--mute)}
+</style>
+
+<section class="wrap mine" aria-label="My songs">
+  <h2 class="jt">My songs</h2>
+  <div id="mineList" class="ml"></div>
+</section>
+<style>
+.mine{padding:40px 16px 60px}
+.ml{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.sc{border:var(--b);box-shadow:var(--sh);display:flex;flex-direction:column}
+.sc button.open{flex:1;text-align:left;padding:14px;display:grid;gap:4px}
+.sc .st{font-family:"Archivo Black",sans-serif;font-size:20px;line-height:1.1}
+.sc .ss{color:var(--mute);font-weight:700;font-size:15px}
+.sc .sk{font-weight:800}
+.sc .del{border-top:var(--b);min-height:44px;font-weight:800;font-size:14px}
+.empty{color:var(--mute);font-weight:700}
+footer{border-top:var(--b);padding:14px 0;font-size:14px;color:var(--mute);font-weight:700}
+</style>
+<footer><div class="wrap">Notes are shown as they sound, with no capo. The AI's key and chords are a best guess, so trust your ears.</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+const SHARP=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FLAT=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const KEYN=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const PCOF={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11,Cb:11,'E#':5,Fb:4,'B#':0};
+const INT=['R','b2','2','b3','3','4','b5','5','b6','6','b7','7'];
+const INTN=['Root','Flat 2','2nd','Minor 3rd','Major 3rd','4th','Blue note','5th','Flat 6','6th','Flat 7','Major 7th'];
+const COL=['--d1','--d2','--d2','--d3','--d3','--d4','--bn','--d5','--d6','--d6','--d7','--d7'];
+const TXT=['#fff','#000','#000','#000','#000','#000','#fff','#000','#fff','#fff','#fff','#fff'];
+const SCALES={
+  minor_pent:{n:'minor pentatonic',iv:[0,3,5,7,10],base:[0,3,5,7,10],flat:1},
+  blues:{n:'blues scale',iv:[0,3,5,6,7,10],base:[0,3,5,7,10],flat:1},
+  major_pent:{n:'major pentatonic',iv:[0,2,4,7,9],base:[0,2,4,7,9]},
+  major_blues:{n:'major blues',iv:[0,2,3,4,7,9],base:[0,2,4,7,9]},
+  natural_minor:{n:'natural minor',iv:[0,2,3,5,7,8,10],base:[0,2,3,5,7,8,10],flat:1},
+  major:{n:'major scale',iv:[0,2,4,5,7,9,11],base:[0,2,4,5,7,9,11]},
+  dorian:{n:'dorian',iv:[0,2,3,5,7,9,10],base:[0,2,3,5,7,9,10],flat:1},
+  mixolydian:{n:'mixolydian',iv:[0,2,4,5,7,9,10],base:[0,2,4,5,7,9,10]},
+  harmonic_minor:{n:'harmonic minor',iv:[0,2,3,5,7,8,11],base:[0,2,3,5,7,8,11],flat:1}
+};
+const TUN={standard:{n:'Standard (E A D G B E)',o:[40,45,50,55,59,64]},half_down:{n:'Half step down (Eb)',o:[39,44,49,54,58,63]},drop_d:{n:'Drop D (D A D G B E)',o:[38,45,50,55,59,64]},d_standard:{n:'Whole step down (D)',o:[38,43,48,53,57,62]},drop_c:{n:'Drop C (C G C F A D)',o:[36,43,48,53,57,62]},open_g:{n:'Open G (D G D G B D)',o:[38,43,50,55,59,62]}};
+const SAMPLE={t:'Sample jam',a:'',pc:9,scale:'minor_pent',chords:'Am G F E',bpm:90,tun:'standard'};
+
+let st={pc:9,scale:'minor_pent',pos:-1,lab:'note',tun:'standard',nfr:15,lefty:false,chords:'Am G F E',bpm:90,res:null,q:''};
+let mine=[];
+try{mine=JSON.parse(localStorage.getItem('rf-songs')||'[]');if(!Array.isArray(mine))mine=[]}catch(e){mine=[]}
+const persist=()=>{try{localStorage.setItem('rf-songs',JSON.stringify(mine))}catch(e){}};
+const snap=()=>{st.q=$('q').value;st.chords=$('chordsIn').value;st.bpm=+$('bpm').value||90};
+window.claude?.hot?.snapshot?.(()=>{snap();return st});
+
+const pretty=s=>String(s).replace(/([A-G])#/g,'$1♯').replace(/([A-G])b/g,'$1♭');
+function useFlats(){const s=SCALES[st.scale];const majPc=s.flat?(st.pc+3)%12:st.pc;return [5,10,3,8,1].includes(majPc)}
+const nn=pc=>(useFlats()?FLAT:SHARP)[((pc%12)+12)%12];
+
+/* ---------- position boxes ---------- */
+function boxes(){
+  const s=SCALES[st.scale],o=TUN[st.tun].o,base=s.base,nps=base.length===5?2:3,out=[];
+  for(let k=0;k<base.length;k++){
+    const pc=(st.pc+base[k])%12;let f=((pc-o[0])%12+12)%12;
+    const set=new Set();let p=o[0]+f,bi=k,mn=99,mx=-1;
+    for(let s2=0;s2<6;s2++){
+      for(let j=0;j<nps;j++){
+        let fr=p-o[s2];
+        if(fr<0&&s2>0){fr=p-o[s2-1];set.add((s2-1)+':'+fr);mn=Math.min(mn,fr);mx=Math.max(mx,fr)}
+        else if(fr<0){}
+        else{set.add(s2+':'+fr);mn=Math.min(mn,fr);mx=Math.max(mx,fr)}
+        bi++;const a=base[(bi-1)%base.length],b=base[bi%base.length];p+=((b-a)%12+12)%12||12;
+      }
+    }
+    // extra notes (blue notes) inside the box
+    const extra=s.iv.filter(x=>!base.includes(x));
+    if(extra.length)for(let s2=0;s2<6;s2++)for(let fr=mn;fr<=mx;fr++){const ip=((o[s2]+fr-st.pc)%12+12)%12;if(extra.includes(ip))set.add(s2+':'+fr)}
+    out.push({k,f:mn,set});
+  }
+  return out;
+}
+
+/* ---------- render ---------- */
+let curChord=null,hitKey=null;
+function render(){
+  const s=SCALES[st.scale],o=TUN[st.tun].o,N=st.nfr,bx=boxes(),box=st.pos>=0?bx[st.pos]:null,ct=curChord?new Set(curChord.pcs):null;
+  $('bTitle').textContent=pretty(nn(st.pc)+' '+s.n);
+  $('keys').innerHTML=KEYN.map((k,i)=>`<button class="chip" type="button" data-pc="${i}" aria-pressed="${i===st.pc}">${pretty(i===st.pc?nn(i):k)}</button>`).join('');
+  $('pos').innerHTML=`<button class="chip" type="button" data-pos="-1" aria-pressed="${st.pos<0}">Whole neck</button>`+bx.map((b,i)=>`<button class="chip" type="button" data-pos="${i}" aria-pressed="${st.pos===i}">${i+1} · fret ${b.f}</button>`).join('');
+  $('scale').value=st.scale;$('tun').value=st.tun;$('lab').value=st.lab;$('nfr').value=String(N);$('lefty').checked=st.lefty;
+  const fb=$('fb');fb.style.setProperty('--n',N+1);fb.classList.toggle('lefty',st.lefty);
+  let h='';
+  for(let s2=5;s2>=0;s2--){
+    for(let fr=0;fr<=N;fr++){
+      const m=o[s2]+fr,ip=((m-st.pc)%12+12)%12,inS=s.iv.includes(ip),pc=m%12;
+      let dot='';
+      if(inS){
+        const cls=['dot'];if(ip===0)cls.push('root');
+        if(box&&!box.set.has(s2+':'+fr))cls.push('dim');
+        if(ct&&ct.has(pc))cls.push('ct');
+        if(hitKey===s2+':'+fr)cls.push('hit');
+        const lb=st.lab==='note'?pretty(nn(pc)):st.lab==='int'?INT[ip]:'';
+        dot=`<button type="button" class="${cls.join(' ')}" data-m="${m}" data-k="${s2}:${fr}" style="--dc:var(${COL[ip]});--dt:${TXT[ip]}" aria-label="${esc(nn(pc)+', '+INTN[ip]+', string '+(6-s2)+', fret '+fr)}">${esc(lb)}</button>`;
+      }
+      h+=`<div class="cell${fr===0?' f0':''}" role="gridcell" style="--sw:${1+s2*0.6}px">${dot}</div>`;
+    }
+  }
+  for(let fr=0;fr<=N;fr++){const mk=[3,5,7,9,15,17,19,21].includes(fr)?`<b>${fr}</b>`:fr===12||fr===24?`<b>${fr} ••</b>`:(fr===0?'open':'');h+=`<div class="mark">${mk}</div>`}
+  fb.innerHTML=h;
+  $('legend').innerHTML=s.iv.map(ip=>`<span class="lg"><i style="--dc:var(${COL[ip]});--dt:${TXT[ip]}">${INT[ip]}</i>${esc(pretty(nn(st.pc+ip)))} · ${INTN[ip]}</span>`).join('')+(curChord?`<span class="lg"><i style="--dc:#fff;--dt:#000;box-shadow:0 0 0 3px #fff,0 0 0 6px #000"></i>Ring = in ${esc(pretty(curChord.name))}</span>`:'');
+  renderBars();renderMine();
+}
+
+/* ---------- sound ---------- */
+let ac;
+function actx(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function pluck(m,t,dur=1.2,vol=.28,bright=3200){
+  const a=actx();if(!a)return;t=t??a.currentTime;
+  const f=440*2**((m-69)/12),o=a.createOscillator(),o2=a.createOscillator(),lp=a.createBiquadFilter(),g=a.createGain();
+  o.type='sawtooth';o.frequency.value=f;o2.type='triangle';o2.frequency.value=f*1.003;
+  lp.type='lowpass';lp.frequency.setValueAtTime(bright,t);lp.frequency.exponentialRampToValueAtTime(500,t+dur*.6);lp.Q.value=2;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(a.destination);
+  o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05);
+}
+
+/* ---------- chords ---------- */
+function parseChord(tok){
+  const m=String(tok).trim().match(/^([A-G])([#b♯♭]?)(.*)$/);if(!m)return null;
+  const r=PCOF[m[1]+(m[2]==='♯'?'#':m[2]==='♭'?'b':m[2])];if(r==null)return null;
+  let q=m[3].split('/')[0];let iv;
+  if(/^(m|min|-)(?!aj)/.test(q)){iv=[0,3,7];if(/7/.test(q))iv.push(/maj7|M7/.test(q)?11:10)}
+  else if(/^dim|^°/.test(q)){iv=[0,3,6];if(/7/.test(q))iv.push(9)}
+  else if(/^aug|^\+/.test(q))iv=[0,4,8];
+  else if(/^sus2/.test(q))iv=[0,2,7];
+  else if(/^sus/.test(q))iv=[0,5,7];
+  else if(/^5/.test(q))iv=[0,7];
+  else{iv=[0,4,7];if(/maj7|M7|Δ/.test(q))iv.push(11);else if(/7|9|13/.test(q))iv.push(10);else if(/^6/.test(q))iv.push(9)}
+  return {name:tok,root:r,pcs:iv.map(x=>(r+x)%12),iv};
+}
+const chordList=()=>$('chordsIn').value.split(/[\s,|–—-]+/).filter(Boolean).slice(0,16);
+function renderBars(){
+  const cs=chordList();
+  $('bars').innerHTML=cs.map((c,i)=>{const ok=parseChord(c);return `<span class="bar${ok?'':' bad'}${playing&&i===barIdx?' on':''}">${esc(pretty(c))}</span>`}).join('');
+}
+
+/* ---------- loop / drone / run ---------- */
+let playing=false,barIdx=0,timer=null,droneOn=false,droneTimer=null,runTimer=null;
+function startLoop(){
+  const cs=chordList().map(parseChord).filter(Boolean);
+  if(!cs.length){$('jMsg').textContent='Type at least one chord, like Am G F E.';return}
+  const a=actx();if(!a){$('jMsg').textContent='Sound is blocked in this window.';return}
+  $('jMsg').textContent='';playing=true;$('loop').setAttribute('aria-pressed','true');$('loop').textContent='Stop loop';
+  barIdx=0;let next=a.currentTime+.08;const tick=()=>{
+    if(!playing)return;
+    const bpm=Math.min(220,Math.max(40,+$('bpm').value||90)),beat=60/bpm,list=chordList().map(parseChord).filter(Boolean);if(!list.length)return stopLoop();
+    const i=barIdx%list.length,c=list[i];
+    let bass=36+c.root;if(bass>47)bass-=12;
+    const voice=c.iv.map(x=>{let n=52+((c.root+x)%12);if(n<52)n+=12;return n}).sort((x,y)=>x-y);voice.push(voice[0]+12);
+    for(let b=0;b<4;b++){
+      const t=next+b*beat;
+      pluck(bass,t,beat*.95,.32,900);
+      if(b===0||b===2)voice.forEach((n,j)=>pluck(n,t+j*.018,beat*1.8,b?.09:.13,2200));
+      else voice.slice(1).forEach((n,j)=>pluck(n,t+.01+j*.012,beat*.5,.05,1800));
+      pluck(96,t,.04,b?.04:.08,6000);
+    }
+    const delay=Math.max(0,(next-a.currentTime)*1000);
+    setTimeout(()=>{if(!playing)return;curChord=c;barIdx=i;render()},delay);
+    next+=4*beat;barIdx=i+1;
+    timer=setTimeout(tick,Math.max(10,(next-a.currentTime-.15)*1000));
+  };
+  tick();
+}
+function stopLoop(){playing=false;clearTimeout(timer);curChord=null;$('loop').setAttribute('aria-pressed','false');$('loop').textContent='Backing loop';render()}
+function droneHit(){if(!droneOn)return;let r=36+st.pc;if(r>43)r-=12;pluck(r,null,3.8,.28,700);pluck(r+7,null,3.8,.14,900);pluck(r+12,null,3.8,.1,1000);droneTimer=setTimeout(droneHit,3400)}
+function stopRun(){clearTimeout(runTimer);runTimer=null;hitKey=null;$('runBox').setAttribute('aria-pressed','false');$('runBox').textContent='Play the position';render()}
+function runBox(){
+  if(runTimer)return stopRun();
+  const s=SCALES[st.scale],o=TUN[st.tun].o,bx=boxes();let keys;
+  if(st.pos>=0)keys=[...bx[st.pos].set];
+  else{keys=[];for(let s2=0;s2<6;s2++)for(let fr=0;fr<=Math.min(st.nfr,4);fr++){const ip=((o[s2]+fr-st.pc)%12+12)%12;if(s.iv.includes(ip))keys.push(s2+':'+fr)}}
+  let seq=keys.map(k=>{const [s2,fr]=k.split(':').map(Number);return {k,m:o[s2]+fr}}).sort((x,y)=>x.m-y.m||x.k.localeCompare(y.k));
+  const seen=new Set();seq=seq.filter(x=>!seen.has(x.m)&&seen.add(x.m));
+  seq=seq.concat(seq.slice(0,-1).reverse());
+  if(!seq.length)return;
+  $('runBox').setAttribute('aria-pressed','true');$('runBox').textContent='Stop';
+  let i=0;const step=()=>{if(i>=seq.length)return stopRun();const x=seq[i++];pluck(x.m,null,.7,.3);hitKey=x.k;render();runTimer=setTimeout(step,60000/(Math.max(40,+$('bpm').value||90)*2))};step();
+}
+
+/* ---------- my songs ---------- */
+function renderMine(){
+  if(!mine.length){$('mineList').innerHTML='<p class="empty">Songs you save show up here, so you can jump back to their scale in one tap.</p>';return}
+  $('mineList').innerHTML=mine.map((m,i)=>`<div class="sc"><button class="open" type="button" data-open="${i}"><span class="st">${esc(m.t||'Untitled')}</span><span class="ss">${esc(m.a||'')}</span><span class="sk">${esc(pretty(nn(m.pc)+' '+(SCALES[m.scale]?.n||'')))}</span><span class="ss">${esc(pretty(m.chords||''))}</span></button><button class="del" type="button" data-del="${i}">Remove</button></div>`).join('');
+}
+function loadSong(m){
+  if(!m)return;st.pc=m.pc|0;st.scale=SCALES[m.scale]?m.scale:'minor_pent';st.tun=TUN[m.tun]?m.tun:'standard';st.pos=-1;
+  $('chordsIn').value=m.chords||'';if(m.bpm)$('bpm').value=m.bpm;if(playing)stopLoop();render();
+  $('bTitle').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+}
+
+/* ---------- AI ---------- */
+function ytId(s){const m=s.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})/i);return m?m[1]:null}
+let samp=null;(async()=>{try{samp=await window.claude?.use?.('sample')}catch(e){}})();
+function msg(t,loading){$('fMsg').innerHTML=(loading?'<span class="load"></span>':'')+esc(t)}
+$('fForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const q=$('q').value.trim();if(!q)return msg('Paste a YouTube link or type a song and artist.');
+  const yt=ytId(q);
+  if(!samp){try{samp=await window.claude?.use?.('sample')}catch(e){}}
+  if(!samp)return msg('The AI helper isn\'t available in this view. You can still pick the key and scale yourself below.');
+  let lim={};try{lim=await samp.limits()}catch(e){}
+  $('fBtn').disabled=true;msg(yt?'Looking up the video, its key and chords…':'Looking up the song\'s key and chords…',true);
+  const prompt=`You help a guitarist improvise a lead solo over a song. They entered: """${q.slice(0,300)}"""
+${yt?`This is a YouTube video with id ${yt}. You cannot open videos, so search the web for "${yt}" and the link to find the video's title and which song it is.`:'This should be a song title, maybe with the artist.'}
+Find the song's key, its main chord progression and tuning (for example from Ultimate Guitar, Songsterr, Hooktheory, Tunebat or SongBPM). Then choose the scale that would sound best for a soloist over it, the way a guitar teacher would: for example minor pentatonic or blues for blues and rock in minor or dominant keys, major pentatonic for bright major songs and country, dorian for minor songs with a major IV chord, mixolydian for major songs with a flat VII chord, natural minor for darker minor songs, harmonic minor when there is a major V chord in a minor key. scale_root is the root of that scale (for minor scales use the minor tonic; a blues-rock song in A major soloed with A minor pentatonic has scale_root A).
+If the input isn't a song, or you can't tell which song it is, set is_song to false and explain briefly in why.
+Reply with JSON only, no prose:
+{"is_song":true,"title":"song title","artist":"artist","key_tonic":"C, C#, Db, D, Eb, E, F, F#, Gb, G, Ab, A, Bb or B","key_mode":"major or minor","scale_root":"same note set as key_tonic","scale":"one of minor_pent blues major_pent major_blues natural_minor major dorian mixolydian harmonic_minor","alt_scales":["up to 2 other ids from that list that also work"],"why":"one or two short sentences on why this scale fits the song","chords":"main progression as chord symbols separated by spaces, one per bar, up to 8, e.g. Am G F E","bpm":120,"tuning":"one of standard half_down drop_d d_standard drop_c open_g","capo":0,"confidence":"high or medium or low","tips":["up to 3 short, concrete solo tips: target notes over particular chords, a bend, where on the neck the song's own solo sits; no lyrics, no tab"],"sources":[{"title":"page title","url":"https://..."}]}`;
+  try{
+    const r=await samp.json(prompt,{webSearch:!!lim.webSearch,modelTier:'default'});
+    showResult(r,q,yt,!!lim.webSearch);
+  }catch(err){
+    msg(err&&err.code==='rate_limited'?'The AI is busy right now. Try again in a minute, or pick the key yourself below.':err&&err.code==='not_granted'?'The AI helper isn\'t switched on here. You can still pick the key yourself below.':'Something went wrong finding the song. Try the song name and artist instead.');
+  }finally{$('fBtn').disabled=false}
+});
+function showResult(r,q,yt,searched){
+  if(!r||typeof r!=='object'||!r.is_song||!(String(r.scale_root) in PCOF)){
+    $('res').hidden=true;
+    return msg((r&&typeof r.why==='string'&&r.why.slice(0,200))||'I couldn\'t tell which song that is. Try typing the song name and artist.');
+  }
+  msg('');
+  const res={t:String(r.title||'').slice(0,80),a:String(r.artist||'').slice(0,60),yt,q,
+    pc:PCOF[String(r.scale_root)],scale:SCALES[r.scale]?r.scale:'minor_pent',
+    alt:(Array.isArray(r.alt_scales)?r.alt_scales:[]).filter(x=>SCALES[x]&&x!==r.scale).slice(0,2),
+    kt:String(r.key_tonic) in PCOF?String(r.key_tonic):'',km:r.key_mode==='minor'?'minor':'major',
+    why:typeof r.why==='string'?r.why.slice(0,300):'',chords:typeof r.chords==='string'?r.chords.slice(0,120):'',
+    bpm:Number.isFinite(+r.bpm)&&+r.bpm>=40&&+r.bpm<=240?Math.round(+r.bpm):0,
+    tun:TUN[r.tuning]?r.tuning:'standard',capo:Math.max(0,Math.min(12,parseInt(r.capo)||0)),
+    conf:['high','medium','low'].includes(r.confidence)?r.confidence:'low',
+    tips:(Array.isArray(r.tips)?r.tips:[]).filter(x=>typeof x==='string').slice(0,3).map(x=>x.slice(0,220)),
+    src:(Array.isArray(r.sources)?r.sources:[]).filter(s=>s&&typeof s.url==='string'&&/^https:\/\//.test(s.url)).slice(0,4).map(s=>({u:s.url,t:String(s.title||'').slice(0,60)})),searched};
+  st.res=res;showRes();applyRes();
+  $('q').blur();$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+}
+function applyRes(){const r=st.res;if(!r)return;st.pc=r.pc;st.scale=r.scale;st.tun=r.tun;st.pos=-1;$('chordsIn').value=r.chords||'';if(r.bpm)$('bpm').value=r.bpm;if(playing)stopLoop();render()}
+const ytLink=s=>s.yt?'https://www.youtube.com/watch?v='+s.yt:'https://www.youtube.com/results?search_query='+encodeURIComponent([s.t,s.a].filter(Boolean).join(' ')||s.q||'');
+function showRes(){
+  const r=st.res;if(!r){$('res').hidden=true;return}
+  $('res').hidden=false;
+  $('rSong').textContent=[r.t,r.a].filter(Boolean).join(' · ');
+  const keep={pc:st.pc,scale:st.scale};st.pc=r.pc;st.scale=r.scale;
+  $('rScale').textContent='Solo with '+pretty(nn(r.pc)+' '+SCALES[r.scale].n);
+  st.pc=keep.pc;st.scale=keep.scale;
+  $('rConf').textContent=`Best guess · ${r.conf} confidence`+(r.searched?'':' · answered from memory, no web search');
+  $('rWhy').textContent=r.why;
+  $('rChords').textContent=pretty(r.chords||'Not found');
+  $('rKey').textContent=r.kt?pretty(r.kt+' '+r.km):'Not found';
+  $('rTun').textContent=TUN[r.tun].n.split(' (')[0]+(r.capo?`, capo ${r.capo}`:'');
+  $('rBpm').textContent=r.bpm?r.bpm+' BPM':'Not found';
+  const alt=$('rAlt');alt.textContent='';
+  if(r.alt.length){alt.append('Also works: ');r.alt.forEach(id=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=SCALES[id].n;b.addEventListener('click',()=>{st.scale=id;st.pos=-1;render();$('bTitle').scrollIntoView({block:'start'})});alt.append(b)})}
+  $('rTips').innerHTML=r.tips.map(t=>`<li>${esc(t)}</li>`).join('');
+  const src=$('rSrc');src.textContent='';r.src.forEach(s=>{const a=document.createElement('a');a.href=s.u;a.target='_blank';a.rel='noopener';try{a.textContent=s.t||new URL(s.u).hostname}catch(e){a.textContent='Source'}src.appendChild(a)});
+  $('rYt').href=ytLink(r);$('rYt').textContent=r.yt?'Play it on YouTube':'Find it on YouTube';
+  const saved=mine.some(m=>m.t===r.t&&m.a===r.a);$('rSave').textContent=saved?'Saved':'Save to my songs';$('rSave').disabled=saved;
+}
+
+/* ---------- events ---------- */
+$('scale').innerHTML=Object.entries(SCALES).map(([k,v])=>`<option value="${k}">${v.n[0].toUpperCase()+v.n.slice(1)}</option>`).join('');
+$('tun').innerHTML=Object.entries(TUN).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+$('keys').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(b){st.pc=+b.dataset.pc;st.pos=-1;render()}});
+$('pos').addEventListener('click',e=>{const b=e.target.closest('[data-pos]');if(b){st.pos=+b.dataset.pos;render()}});
+$('scale').addEventListener('change',e=>{st.scale=e.target.value;st.pos=-1;render()});
+$('tun').addEventListener('change',e=>{st.tun=e.target.value;st.pos=-1;render()});
+$('lab').addEventListener('change',e=>{st.lab=e.target.value;render()});
+$('nfr').addEventListener('change',e=>{st.nfr=+e.target.value;render()});
+$('lefty').addEventListener('change',e=>{st.lefty=e.target.checked;render()});
+$('fb').addEventListener('click',e=>{const d=e.target.closest('.dot');if(d){pluck(+d.dataset.m,null,1.1,.32);d.classList.add('hit');setTimeout(()=>d.classList.remove('hit'),180)}});
+$('chordsIn').addEventListener('input',renderBars);
+$('loop').addEventListener('click',()=>playing?stopLoop():startLoop());
+$('drone').addEventListener('click',()=>{droneOn=!droneOn;$('drone').setAttribute('aria-pressed',String(droneOn));clearTimeout(droneTimer);if(droneOn)droneHit()});
+$('runBox').addEventListener('click',runBox);
+$('rSave').addEventListener('click',()=>{const r=st.res;if(!r)return;mine.unshift({t:r.t,a:r.a,pc:r.pc,scale:st.scale,chords:$('chordsIn').value,bpm:+$('bpm').value||r.bpm,tun:st.tun});mine=mine.slice(0,60);persist();showRes();renderMine()});
+$('mineList').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');if(o)loadSong(mine[+o.dataset.open]);if(d){mine.splice(+d.dataset.del,1);persist();if(st.res)showRes();renderMine()}});
+$('q').addEventListener('keydown',e=>{if(e.key==='Escape')e.target.blur()});
+
+function start(d){
+  if(d&&typeof d==='object'&&d.pc!=null)st={...st,...d};
+  $('q').value=st.q||'';$('chordsIn').value=st.chords??SAMPLE.chords;$('bpm').value=st.bpm||90;
+  if(st.res)showRes();
+  render();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

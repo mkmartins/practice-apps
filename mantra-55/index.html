@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mantra 55</title>
+<meta name="claude:search" content="A typing practice page where each person picks one mantra a week and types it correctly 55 times every day of that week, with a seven-day tracker. There is no timer and no error count, but a wrong key never moves you forward. Every 5 repetitions the whole page changes its colours, fonts, animations and the size of the typing box, and a colour-coded keyboard and pair of hands show which finger should press the next key. Similar to a touch-typing trainer mixed with a meditation or affirmation practice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Bungee&family=Press+Start+2P&family=Playfair+Display:wght@600;800&family=Pacifico&family=Space+Mono:wght@400;700&family=Righteous&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{
+  --bg:linear-gradient(160deg,#ffe8c7,#ffc2a0);--ink:#3a1f0b;--muted:#3a1f0bb0;--accent:#ff5a1f;--box:#fffaf3;--line:#3a1f0b22;
+  --font:'Playfair Display',Georgia,serif;--size:clamp(1.5rem,4.2vw,2.3rem);--boxw:760px;--pad:clamp(18px,4vw,32px);--rad:22px;--lh:1.6;
+  min-height:100vh;background:var(--bg);background-attachment:fixed;color:var(--ink);
+  font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;transition:color .8s;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1s;z-index:0;
+  background:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#fff,transparent),radial-gradient(2px 2px at 160px 60px,#cfe8ff,transparent),radial-gradient(1px 1px at 230px 160px,#fff,transparent),radial-gradient(1.5px 1.5px at 60px 200px,#ffe7ff,transparent);
+  background-size:260px 230px;animation:drift 60s linear infinite}
+@keyframes drift{to{background-position:260px 230px}}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:16px clamp(16px,3vw,28px) 48px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
+h1{font:700 clamp(26px,4vw,36px)/1.05 Fredoka,sans-serif;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--accent)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.btn{font:600 15px/1 Fredoka,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.on{background:var(--ink);color:var(--box)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.ghost{border-color:transparent;text-decoration:underline;padding:0 10px}
+.tab small{opacity:.7;margin-left:6px;font-weight:500}
+.rename{display:flex;gap:6px}
+.rename input{font:16px Fredoka,sans-serif;padding:8px 12px;border-radius:12px;border:2px solid var(--ink);background:var(--box);color:var(--ink);width:150px}
+
+.stagebar{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:center;margin:22px 0 10px;text-align:center}
+.stagebar b{font-size:20px}
+.stagebar span{color:var(--muted)}
+
+.box{position:relative;margin:0 auto;max-width:var(--boxw);padding:var(--pad);background:var(--box);border-radius:var(--rad);
+  box-shadow:0 18px 50px -20px #0007;cursor:text;transition:max-width .8s,padding .8s,border-radius .8s,background .8s}
+.box.focus{box-shadow:0 0 0 3px var(--accent),0 18px 50px -20px #0007}
+#text{font-family:var(--font);font-size:var(--size);line-height:var(--lh);transition:font-size .8s;word-break:normal;overflow-wrap:normal}
+.w{display:inline-block;white-space:nowrap;border-radius:.2em;padding:0 .04em}
+.w.cw{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.ch{display:inline-block;opacity:.42;transition:opacity .15s,color .15s;position:relative}
+.ch.sp{width:.32em}
+.ch.done{opacity:1;color:var(--accent);animation:pop .25s ease-out}
+.ch.cur{opacity:1}
+.ch.cur::after{content:"";position:absolute;left:0;right:0;bottom:.05em;height:.09em;min-height:3px;background:var(--accent);border-radius:2px;animation:blink 1s steps(2) infinite}
+.ch.sp.cur::after{left:-.05em;right:-.05em}
+.ch.oops{color:#e5383b!important;opacity:1;animation:shakeCh .35s}
+@keyframes pop{0%{transform:scale(1.35)}100%{transform:none}}
+@keyframes blink{50%{opacity:.15}}
+@keyframes shakeCh{25%{transform:translateX(-.08em)}75%{transform:translateX(.08em)}}
+.box.bad{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.box.rep{animation:glow .7s}
+@keyframes glow{40%{box-shadow:0 0 0 8px var(--accent),0 18px 50px -20px #0007;transform:scale(1.015)}}
+#inp{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;resize:none;cursor:text;color:transparent;background:transparent;caret-color:transparent}
+.boxfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;margin-top:14px;font-size:14px;color:var(--muted);font-family:Fredoka,sans-serif}
+#msg{min-height:1.5em;font-weight:600;color:var(--ink)}
+
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;margin:20px auto 6px;max-width:760px}
+.grp{display:flex;gap:4px;padding:5px 7px;border-radius:999px;background:color-mix(in srgb,var(--box) 55%,transparent)}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);opacity:.45;transition:all .4s}
+.dot.f{background:var(--accent);border-color:var(--accent);opacity:1}
+.dot.n{opacity:1;animation:blink 1.2s infinite}
+.count{text-align:center;font:700 clamp(22px,3vw,28px) Fredoka,sans-serif}
+.count span{color:var(--muted);font-weight:500;font-size:16px}
+
+.guide{margin:26px auto 0;max-width:980px;background:var(--box);border-radius:22px;padding:clamp(14px,3vw,24px);box-shadow:0 18px 50px -24px #0006;color:var(--ink)}
+.guide-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
+#hint{font:600 clamp(16px,2.2vw,19px)/1.35 Fredoka,sans-serif;margin:0}
+#hint .k{display:inline-block;min-width:1.7em;text-align:center;padding:0 .35em;border-radius:8px;color:#111;font-family:'Space Mono',monospace}
+#hint2{color:var(--muted);font-size:15px;margin:4px 0 0;min-height:1.4em}
+.hands{display:block;width:100%;max-width:420px;margin:12px auto 4px}
+.hands .fg{opacity:.28;transition:opacity .25s,transform .25s;transform-box:fill-box;transform-origin:50% 100%}
+.hands .fg.on{opacity:1;animation:tap 1s ease-in-out infinite}
+.hands .fg.sh{opacity:.85}
+.hands .palm{fill:color-mix(in srgb,var(--ink) 14%,transparent)}
+@keyframes tap{50%{transform:translateY(5px) scaleY(.94)}}
+.handlbl{display:flex;justify-content:space-around;max-width:420px;margin:0 auto 10px;font-size:13px;color:var(--muted)}
+.kbwrap{position:relative;margin-top:6px}
+.kb{display:flex;flex-direction:column;gap:5px;user-select:none}
+.row{display:flex;gap:5px}
+.key{flex:var(--u,1) 1 0;height:clamp(28px,5.2vw,44px);border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font:600 clamp(10px,1.5vw,14px)/1 'Space Mono',monospace;color:#1a1a1a;background:color-mix(in srgb,var(--fc) 30%,#fff);
+  border-bottom:4px solid var(--fc);transition:transform .2s,box-shadow .2s,background .2s;text-transform:uppercase;position:relative}
+.key.gap{visibility:hidden}
+.key.home::after{content:"";position:absolute;bottom:5px;width:8px;height:2px;border-radius:2px;background:#1a1a1a88}
+.key.hit{background:var(--fc);transform:translateY(-3px) scale(1.08);box-shadow:0 0 0 3px #fff,0 0 18px 4px var(--fc);z-index:2}
+.key.shk{background:var(--fc);box-shadow:0 0 0 2px #fff}
+.key.from{outline:2px dashed #1a1a1a;outline-offset:-4px}
+#arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:3}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:14px;font-size:13px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+
+.panel{max-width:760px;margin:26px auto 0;background:var(--box);border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 50px -24px #0006}
+.panel h2{font:700 clamp(24px,3.4vw,32px)/1.1 Fredoka,sans-serif;margin:0 0 8px}
+.panel p{margin:0 0 14px;color:var(--muted)}
+textarea#mantraIn{width:100%;min-height:96px;font:20px/1.4 'Playfair Display',Georgia,serif;padding:14px 16px;border-radius:16px;border:2px solid var(--ink);background:transparent;color:var(--ink);resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.chips button{font-weight:500;font-size:14px;min-height:40px;border-width:1.5px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.small{font-size:14px;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:20px auto 0;font-size:14px;color:var(--muted);text-align:center}
+.weekrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:620px;margin:26px auto 0}
+.day{text-align:center;padding:8px 2px;border-radius:14px;border:2px solid color-mix(in srgb,var(--ink) 25%,transparent);background:color-mix(in srgb,var(--box) 55%,transparent);font-size:12px;line-height:1.3}
+.day b{display:block;font-size:15px}
+.day span{color:var(--muted)}
+.day.today{border-color:var(--accent)}
+.day.done{background:var(--accent);border-color:var(--accent);color:#fff}
+.day.done span{color:#fff}
+.hist{max-width:760px;margin:26px auto 0}
+.hist h3{font:600 18px Fredoka,sans-serif;margin:0 0 8px}
+.hist ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hist li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--box) 60%,transparent)}
+.hist q{font-family:'Playfair Display',Georgia,serif}
+.done55{text-align:center}
+.done55 .big{font:400 clamp(64px,16vw,150px)/1 Bungee,sans-serif;color:var(--accent);margin:6px 0}
+.done55 q{display:block;font:600 clamp(20px,3.4vw,30px)/1.35 'Playfair Display',Georgia,serif;margin:10px 0 16px;color:var(--ink)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+#toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);opacity:0;z-index:60;pointer-events:none;text-align:center;
+  background:var(--box);color:var(--ink);padding:22px 34px;border-radius:28px;box-shadow:0 30px 80px -20px #000a;transition:all .45s cubic-bezier(.2,1.6,.4,1);max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#toast b{display:block;font:400 clamp(28px,6vw,48px)/1.1 Bungee,sans-serif;color:var(--accent)}
+#toast span{font-size:17px}
+[hidden]{display:none!important}
+
+/* Stage themes: every 5 reps */
+body[data-stage="1"]{--bg:linear-gradient(180deg,#0b3d6e,#1d9bc4 70%,#7fe3e0);--ink:#effcff;--muted:#effcffbb;--accent:#ffd23f;--box:#0d4a7acc;--font:Fredoka,sans-serif;--size:clamp(1.7rem,4.8vw,2.7rem);--boxw:920px;--rad:36px}
+body[data-stage="1"] .ch.todo{animation:wave 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.09s)}
+@keyframes wave{50%{transform:translateY(-.14em)}}
+body[data-stage="2"]{--bg:radial-gradient(circle at 30% 20%,#4a0a6b,#0d0221 60%);--ink:#fff;--muted:#ffffffaa;--accent:#ff2fd0;--box:#1a0638;--font:'Space Mono',monospace;--size:clamp(1.3rem,3.6vw,2rem);--boxw:640px;--rad:6px;--pad:clamp(20px,5vw,44px)}
+body[data-stage="2"] .ch.done{text-shadow:0 0 6px var(--accent),0 0 18px var(--accent)}
+body[data-stage="2"] .box{box-shadow:0 0 0 2px #ff2fd0,0 0 40px -6px #ff2fd0}
+body[data-stage="3"]{--bg:linear-gradient(135deg,#143d2a,#3c9a6b 55%,#a7d86e);--ink:#f2ffe8;--muted:#f2ffe8bb;--accent:#ffe14d;--box:#1d4a33e6;--font:Righteous,sans-serif;--size:clamp(1.8rem,5vw,2.9rem);--boxw:840px;--rad:60px 14px 60px 14px}
+body[data-stage="3"] .ch.todo{animation:wob 1.8s ease-in-out infinite;animation-delay:calc(var(--i)*-.13s)}
+@keyframes wob{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+body[data-stage="4"]{--bg:#ffd60a;--ink:#111;--muted:#111b;--accent:#e63946;--box:#fff;--font:Bungee,sans-serif;--size:clamp(2.4rem,9vw,5.4rem);--boxw:1180px;--pad:clamp(20px,4vw,48px);--rad:10px;--lh:1.25}
+body[data-stage="5"]{--bg:radial-gradient(ellipse at 50% 0%,#3b2a85,#0a0724 70%);--ink:#ece8ff;--muted:#ece8ffaa;--accent:#7df9ff;--box:#14104088;--font:Fredoka,sans-serif;--size:clamp(1.8rem,5vw,3rem);--boxw:880px;--rad:50%/30px}
+body[data-stage="5"]::before{opacity:1}
+body[data-stage="5"] .ch{animation:float 3.4s ease-in-out infinite;animation-delay:calc(var(--i)*-.31s)}
+@keyframes float{50%{transform:translateY(-.1em) rotate(2deg)}}
+body[data-stage="6"]{--bg:linear-gradient(135deg,#ffc8e4,#c5f1ff);--ink:#5a1846;--muted:#5a1846bb;--accent:#ff3d9a;--box:#fffafd;--font:Pacifico,cursive;--size:clamp(1.6rem,4.6vw,2.6rem);--boxw:560px;--rad:60px;--lh:1.9}
+body[data-stage="6"] .ch.done{animation:bounce .5s cubic-bezier(.3,2,.5,1)}
+@keyframes bounce{0%{transform:translateY(-.5em) scale(1.4)}}
+body[data-stage="7"]{--bg:#000;--ink:#39ff6a;--muted:#39ff6aaa;--accent:#39ff6a;--box:#020;--font:'Press Start 2P',monospace;--size:clamp(.95rem,2.6vw,1.45rem);--boxw:820px;--rad:0;--lh:2.2}
+body[data-stage="7"] .box{border:2px solid #39ff6a;box-shadow:0 0 30px -6px #39ff6a}
+body[data-stage="7"] .box::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 3px,#0005 3px 4px)}
+body[data-stage="7"] .ch.cur::after{top:0;height:auto;opacity:.5}
+body[data-stage="8"]{--bg:linear-gradient(120deg,#d00000,#ff4e00,#ec9f05,#d00000);--ink:#fff8e1;--muted:#fff8e1cc;--accent:#fff200;--box:#5a0a00cc;--font:Righteous,sans-serif;--size:clamp(2rem,5.6vw,3.2rem);--boxw:960px;--rad:28px;background-size:300% 300%;animation:bgmove 8s ease infinite}
+body[data-stage="8"] .ch.todo{animation:flick 1.3s ease-in-out infinite;animation-delay:calc(var(--i)*-.17s)}
+@keyframes flick{50%{opacity:.75;color:#ffb703}}
+@keyframes bgmove{50%{background-position:100% 50%}}
+body[data-stage="9"]{--bg:#0e0e0e;--ink:#fff;--muted:#fffa;--accent:#00f5d4;--box:#1b1b1b;--font:Bungee,sans-serif;--size:clamp(2.8rem,11vw,7rem);--boxw:1240px;--pad:clamp(20px,4vw,56px);--rad:16px;--lh:1.2}
+body[data-stage="9"] .ch.done{color:hsl(calc(var(--i)*23) 95% 62%)}
+body[data-stage="10"]{--bg:linear-gradient(135deg,#1c1300,#4d3700 60%,#1c1300);--ink:#fff6d5;--muted:#fff6d5bb;--accent:#ffd34d;--box:#2a1f00e6;--font:'Playfair Display',Georgia,serif;--size:clamp(2rem,6vw,3.4rem);--boxw:900px;--rad:22px}
+body[data-stage="10"] .ch.done{background:linear-gradient(90deg,#ffd34d,#fff6d5,#ffb300,#ffd34d);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 3s linear infinite}
+@keyframes shim{to{background-position:300% 0}}
+body[data-stage="10"] .box{box-shadow:0 0 0 2px #ffd34d,0 20px 60px -20px #ffb300}
+@media (max-width:600px){.guide{padding:12px}.row{gap:3px}.kb{gap:3px}.key{border-radius:5px;border-bottom-width:3px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-stage="0">
+<canvas id="fx"></canvas>
+<div id="toast" role="status" aria-live="polite"><b id="toastT"></b><span id="toastS"></span></div>
+<div class="wrap">
+  <header>
+    <h1>Mantra <span>55</span></h1>
+    <div class="tabs" id="tabs"></div>
+  </header>
+
+  <!-- Choose a mantra -->
+  <section class="panel" id="setup" hidden>
+    <h2 id="setupTitle">Pick this week's mantra</h2>
+    <p>Every day this week, you'll type it correctly 55 times. No clock, no score. A wrong key just won't move you forward, so slow down and find the right finger.</p>
+    <label for="mantraIn" class="small">Your mantra (up to 160 characters)</label>
+    <textarea id="mantraIn" maxlength="160" placeholder="Type a sentence you want to carry this week"></textarea>
+    <div class="chips" id="chips"></div>
+    <div class="actions">
+      <button class="primary" id="lockBtn">Lock in this week's mantra</button>
+      <button class="ghost" id="cancelBtn" hidden>Keep my current one</button>
+    </div>
+    <p class="small" style="margin-top:12px">You can still swap it until you type your first letter. After that it stays the same every day until Monday.</p>
+  </section>
+
+  <!-- Practice -->
+  <section id="practice" hidden>
+    <div class="stagebar"><b id="stageName"></b><span id="stageNext"></span></div>
+    <div class="box" id="box">
+      <div id="text" aria-live="off"></div>
+      <textarea id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the mantra here"></textarea>
+      <div class="boxfoot"><span id="msg">Click here and start typing.</span><span id="wordInfo"></span></div>
+    </div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="count" id="count"></div>
+
+    <div class="guide" id="guide">
+      <div class="guide-top">
+        <div><p id="hint"></p><p id="hint2"></p></div>
+        <button class="ghost" id="guideBtn">Hide finger guide</button>
+      </div>
+      <div id="guideBody">
+        <svg class="hands" id="hands" viewBox="0 0 420 160" aria-hidden="true"></svg>
+        <div class="handlbl"><span>Left hand</span><span>Right hand</span></div>
+        <div class="kbwrap" id="kbwrap"><div class="kb" id="kb"></div><svg id="arrow"></svg></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <button class="ghost" id="guideShow" hidden>Show finger guide</button>
+    </div>
+  </section>
+
+  <!-- Finished -->
+  <section class="panel done55" id="finished" hidden>
+    <div class="big">55</div>
+    <h2 id="finTitle">All 55 done</h2>
+    <q id="finMantra"></q>
+    <p id="finNote"></p>
+  </section>
+
+  <div class="weekrow" id="weekrow" aria-label="This week"></div>
+  <div class="meta" id="meta"></div>
+  <div class="actions" style="justify-content:center;margin-top:10px"><button class="ghost" id="changeBtn" hidden>Change this week's mantra</button></div>
+  <section class="hist" id="hist" hidden><h3>Past weeks</h3><ol id="histList"></ol></section>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = 'mantra55.v1';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const STAGES = [
+  {n:'Sunrise', t:'A calm start.'},
+  {n:'Ocean', t:'The letters ride the waves.'},
+  {n:'Neon', t:'Small box, bright glow.'},
+  {n:'Jungle', t:'Everything wobbles a little.'},
+  {n:'Giant', t:'The letters just got huge.'},
+  {n:'Space', t:'Float through the stars.'},
+  {n:'Candy', t:'Sweet, curly and bouncy.'},
+  {n:'Terminal', t:'Old computer mode.'},
+  {n:'Fire', t:'Halfway past. Keep the heat.'},
+  {n:'Enormous', t:'The biggest letters yet.'},
+  {n:'Gold', t:'The final five. Make them shine.'}
+];
+const SUGGEST = [
+  'I am calm, focused and kind.',
+  'Small steps every day add up.',
+  'My hands know the way.',
+  'I learn something new every day.',
+  'Patience is my superpower.',
+  'I choose to be brave today.'
+];
+
+/* ---------- storage ---------- */
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function weekStart(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function weekKey(){return ymd(weekStart(new Date()))}
+function nextMonday(){const x=weekStart(new Date());x.setDate(x.getDate()+7);return x}
+function fmtDay(d,opt){return d.toLocaleDateString(undefined,opt||{weekday:'long',month:'short',day:'numeric'})}
+function parseYmd(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+
+let S = null;
+try{S = JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S || !Array.isArray(S.profiles)) S = {active:0, guide:true, profiles:[{name:'Marcos'},{name:'Sister'}]};
+function save(){try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){}}
+function roll(p){
+  p.history = p.history || [];
+  const w = weekKey();
+  const today = ymd(new Date());
+  if(p.week !== w){
+    if(p.mantra) p.history.unshift({week:p.week, mantra:p.mantra, days:(p.days||[]).length});
+    p.history = p.history.slice(0,30);
+    p.week = w; p.mantra = ''; p.count = 0; p.pos = 0; p.days = []; p.started = false; p.day = today;
+  }
+  p.days = p.days || [];
+  p.count = p.count||0; p.pos = p.pos||0;
+  if(p.count >= 55 && p.day && !p.days.includes(p.day)) p.days.push(p.day);
+  if(p.day !== today){ p.day = today; p.count = 0; p.pos = 0; }
+  if(p.count > 0 || p.days.length) p.started = true;
+}
+function rollAll(){S.profiles.forEach(roll); save()}
+S.editing = false; S.renaming = false;
+rollAll();
+const cur = () => S.profiles[S.active] || S.profiles[0];
+
+/* ---------- text helpers ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fixQuotes = s => s.normalize('NFC').replace(/[\u2018\u2019\u02BC]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u00A0/g,' ');
+const cleanMantra = s => fixQuotes(s).replace(/\s+/g,' ').trim();
+
+/* ---------- keyboard + fingers ---------- */
+const FC = {LP:'#ff6b6b',LR:'#ffa94d',LM:'#ffd43b',LI:'#69db7c',RI:'#38d9a9',RM:'#4dabf7',RR:'#9775fa',RP:'#f783ac',TH:'#adb5bd'};
+const FNAME = {LP:'Left pinky',LR:'Left ring finger',LM:'Left middle finger',LI:'Left index finger',RI:'Right index finger',RM:'Right middle finger',RR:'Right ring finger',RP:'Right pinky',TH:'Either thumb'};
+const HOME = {LP:'a',LR:'s',LM:'d',LI:'f',RI:'j',RM:'k',RR:'l',RP:';',TH:' '};
+const FING = {};
+const put = (f, ks) => ks.forEach(k => FING[k] = f);
+put('LP',['`','1','q','a','z','tab','caps','ls']);
+put('LR',['2','w','s','x']);
+put('LM',['3','e','d','c']);
+put('LI',['4','5','r','t','f','g','v','b']);
+put('RI',['6','7','y','u','h','j','n','m']);
+put('RM',['8','i','k',',']);
+put('RR',['9','o','l','.']);
+put('RP',['0','-','=','p','[',']','\\',';',"'",'/','rs','enter','bk']);
+put('TH',[' ']);
+const SHIFT = {'~':'`','!':'1','@':'2','#':'3','$':'4','%':'5','^':'6','&':'7','*':'8','(':'9',')':'0','_':'-','+':'=','{':'[','}':']','|':'\\',':':';','"':"'",'<':',','>':'.','?':'/'};
+const ROWS = [
+  [...'`1234567890-='].map(k=>[k,1,k]).concat([['back',2,'bk']]),
+  [['tab',1.5,'tab']].concat([...'qwertyuiop[]'].map(k=>[k,1,k]),[['\\',1.5,'\\']]),
+  [['caps',1.8,'caps']].concat([...'asdfghjkl;\''].map(k=>[k,1,k]),[['enter',2.2,'enter']]),
+  [['shift',2.3,'ls']].concat([...'zxcvbnm,./'].map(k=>[k,1,k]),[['shift',2.7,'rs']]),
+  [['',4,'gap1'],['space',7,' '],['',4,'gap2']]
+];
+const ROWOF = {};
+ROWS.forEach((r,i)=>r.forEach(k=>ROWOF[k[2]]=i));
+const KEYEL = {};
+$('kb').innerHTML = ROWS.map(r => '<div class="row">' + r.map(([label,u,id]) => {
+  const gap = id.startsWith('gap'); const f = FING[id] || 'TH';
+  const home = Object.values(HOME).includes(id) && id !== ' ';
+  return `<div class="key${gap?' gap':''}${home?' home':''}" data-k="${esc(id)}" style="--u:${u};--fc:${FC[f]}">${esc(label)}</div>`;
+}).join('') + '</div>').join('');
+document.querySelectorAll('.key').forEach(el => KEYEL[el.dataset.k] = el);
+$('legend').innerHTML = Object.keys(FC).map(f => `<span><i style="background:${FC[f]}"></i>${FNAME[f].replace('Either thumb','Thumbs')}</span>`).join('');
+
+/* hands */
+(function drawHands(){
+  const fing = [[22,54,21,48],[46,30,22,70],[71,22,22,78],[96,34,22,66]]; // x,y,w,h
+  const one = (ids, thumb) =>
+    `<rect class="palm" x="18" y="92" width="106" height="60" rx="24"/>` +
+    fing.map(([x,y,w,h],i)=>`<rect class="fg" data-f="${ids[i]}" x="${x}" y="${y}" width="${w}" height="${h}" rx="11" fill="${FC[ids[i]]}"/>`).join('') +
+    `<rect class="fg" data-f="${thumb}" x="128" y="84" width="22" height="54" rx="11" fill="${FC.TH}" transform="rotate(-38 139 138)"/>`;
+  $('hands').innerHTML =
+    `<g transform="translate(14,0)">${one(['LP','LR','LM','LI'],'TH')}</g>` +
+    `<g transform="translate(406,0) scale(-1,1)">${one(['RP','RR','RM','RI'],'TH')}</g>`;
+})();
+
+function keyFor(c){
+  if(c === ' ') return {k:' ', shift:false};
+  const lc = c.toLowerCase();
+  if(lc !== c && FING[lc] && lc.length===1) return {k:lc, shift:true};
+  if(FING[c] && c.length===1) return {k:c, shift:false};
+  if(SHIFT[c]) return {k:SHIFT[c], shift:true};
+  const base = c.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if(base && base !== c){const r = keyFor(base); if(r){r.accent = true; return r}}
+  return null;
+}
+const keyLabel = k => k===' ' ? 'Space' : k.toUpperCase();
+
+/* ---------- state for typing ---------- */
+let T = [];          // mantra as code points
+let chars = [], words = [], wordOf = [];
+const inp = $('inp'), box = $('box');
+
+function stageOf(n){return Math.min(10, Math.floor(n/5))}
+function applyStage(){document.body.dataset.stage = String(stageOf(Math.min(cur().count,54)))}
+
+function renderTabs(){
+  $('tabs').innerHTML = S.profiles.map((p,i)=>
+    `<button class="tab${i===S.active?' on':''}" data-i="${i}">${esc(p.name)}<small>${p.mantra?(p.count>=55?'done today':p.count+'/55'):'new'}</small></button>`
+  ).join('') + (S.renaming
+    ? `<span class="rename"><input id="nameIn" maxlength="20" value="${esc(cur().name)}" aria-label="New name"><button id="nameSave">Save</button></span>`
+    : `<button class="ghost" id="renameBtn">Rename</button>`);
+}
+
+function renderText(){
+  const p = cur();
+  T = Array.from(p.mantra);
+  if(p.pos > T.length) p.pos = 0;
+  const parts = p.mantra.split(' ');
+  let html = '', i = 0; words = []; wordOf = [];
+  parts.forEach((w, wi) => {
+    html += `<span class="w" data-w="${wi}">`;
+    for(const c of Array.from(w)){ html += `<span class="ch" style="--i:${i}">${esc(c)}</span>`; wordOf[i]=wi; i++; }
+    html += '</span>';
+    if(wi < parts.length-1){ html += `<span class="ch sp" style="--i:${i}"> </span>`; wordOf[i]=wi; i++; }
+  });
+  $('text').innerHTML = html;
+  chars = [...$('text').querySelectorAll('.ch')];
+  words = [...$('text').querySelectorAll('.w')];
+  chars.forEach((el,k)=>el.className = 'ch' + (T[k]===' '?' sp':'') + (k < p.pos ? ' done' : k===p.pos ? ' cur' : ' todo'));
+  paintWord();
+}
+let lastPos = 0;
+function paint(prev){
+  const p = cur();
+  // only touch what changed
+  for(let k = Math.max(0, Math.min(prev, p.pos)-1); k <= Math.max(prev, p.pos)+1 && k < chars.length; k++){
+    const el = chars[k]; const sp = T[k]===' ' ? ' sp' : '';
+    el.className = 'ch' + sp + (k < p.pos ? ' done' : k===p.pos ? ' cur' : ' todo');
+  }
+  paintWord();
+}
+function paintWord(){
+  const p = cur(); const wi = wordOf[Math.min(p.pos, T.length-1)];
+  words.forEach((w,i)=>w.classList.toggle('cw', i===wi && T[p.pos]!==' '));
+  const total = words.length; const done = T.slice(0,p.pos).join('').split(' ').length - 1;
+  $('wordInfo').textContent = `Word ${Math.min(done+1,total)} of ${total}`;
+}
+
+function renderDots(){
+  const n = cur().count; let h='';
+  for(let g=0; g<11; g++){
+    h += '<div class="grp">';
+    for(let j=0;j<5;j++){const k=g*5+j; h += `<span class="dot${k<n?' f':k===n?' n':''}"></span>`;}
+    h += '</div>';
+  }
+  $('dots').innerHTML = h;
+  $('count').innerHTML = `${n} <span>of 55 done</span>`;
+  const st = stageOf(Math.min(n,54));
+  $('stageName').textContent = `Stage ${st+1} of 11: ${STAGES[st].n}`;
+  const left = 5 - (n % 5);
+  $('stageNext').textContent = n >= 55 ? '' : st === 10 ? `${55-n} to go` : `Next change in ${left} ${left===1?'rep':'reps'}`;
+}
+
+function guide(){
+  document.querySelectorAll('.key.hit,.key.shk,.key.from').forEach(e=>e.classList.remove('hit','shk','from'));
+  document.querySelectorAll('.hands .fg').forEach(e=>e.classList.remove('on','sh'));
+  const p = cur(); const c = T[p.pos];
+  const svg = $('arrow'); svg.innerHTML = '';
+  if(c === undefined){ $('hint').textContent=''; $('hint2').textContent=''; return; }
+  const info = keyFor(c);
+  if(!info){ $('hint').innerHTML = `Next: <span class="k" style="background:#eee">${esc(c)}</span>`; $('hint2').textContent='This character is not on the standard keyboard map.'; return; }
+  const f = FING[info.k] || 'TH';
+  const kel = KEYEL[info.k]; kel && kel.classList.add('hit');
+  document.querySelectorAll(`.hands .fg[data-f="${f}"]`).forEach(e=>e.classList.add('on'));
+  const homeK = HOME[f];
+  let move;
+  if(f==='TH') move = 'tap the space bar';
+  else if(info.k === homeK) move = `stay home on ${keyLabel(homeK)}`;
+  else { const r = ROWOF[info.k], hr = 2; move = r < hr ? `reach up from ${keyLabel(homeK)}` : r > hr ? `reach down from ${keyLabel(homeK)}` : `slide over from ${keyLabel(homeK)}`;
+    const hel = KEYEL[homeK]; hel && hel.classList.add('from'); }
+  $('hint').innerHTML = `<span class="k" style="background:${FC[f]}">${esc(c===' '?'Space':c)}</span> ${FNAME[f]}, ${move}`;
+  let extra = '';
+  if(info.shift){
+    const leftHand = f[0]==='L';
+    const sk = leftHand ? 'rs' : 'ls', sf = leftHand ? 'RP' : 'LP';
+    KEYEL[sk].classList.add('shk');
+    document.querySelectorAll(`.hands .fg[data-f="${sf}"]`).forEach(e=>e.classList.add('sh'));
+    extra = `Hold ${leftHand?'Right':'Left'} Shift with your ${leftHand?'right':'left'} pinky (the other hand).`;
+  }
+  if(info.accent) extra = (extra?extra+' ':'') + 'It has an accent: use your accent key first, then this letter.';
+  $('hint2').textContent = extra;
+  drawArrow(f, info.k);
+}
+function drawArrow(f, k){
+  const svg = $('arrow'); svg.innerHTML = '';
+  const homeK = HOME[f]; if(!KEYEL[k] || !KEYEL[homeK] || homeK === k || f==='TH') return;
+  const W = $('kbwrap').getBoundingClientRect();
+  const a = KEYEL[homeK].getBoundingClientRect(), b = KEYEL[k].getBoundingClientRect();
+  const x1 = a.left - W.left + a.width/2, y1 = a.top - W.top + a.height/2;
+  const x2 = b.left - W.left + b.width/2, y2 = b.top - W.top + b.height/2;
+  const mx = (x1+x2)/2 + (y2-y1)*.35, my = (y1+y2)/2 - (x2-x1)*.35;
+  const col = FC[f];
+  svg.setAttribute('viewBox', `0 0 ${W.width} ${W.height}`);
+  svg.innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs>
+    <path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+    <path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#111" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round" marker-end="url(#ah)"/>
+    <circle cx="${x1}" cy="${y1}" r="5" fill="${col}" stroke="#111" stroke-width="2"/>`;
+}
+const ro = new ResizeObserver(()=>{ if(!$('practice').hidden) guide(); });
+ro.observe($('kbwrap'));
+
+/* ---------- typing ---------- */
+let msgTimer = 0;
+function say(t){ $('msg').textContent = t; }
+function typeChar(c){
+  const p = cur();
+  if(!p.mantra || p.count >= 55) return false;
+  if(c === '\n' || c === '\r') return true;
+  if(c === T[p.pos]){
+    const prev = p.pos; p.pos++;
+    p.started = true;
+    if(p.pos >= T.length){ p.pos = 0; p.count++; if(p.count >= 55 && !p.days.includes(p.day)) p.days.push(p.day); save(); repDone(); return false; }
+    save(); paint(prev); guide();
+    if($('msg').dataset.bad){ delete $('msg').dataset.bad; say('Nice. Keep going.'); }
+    $('changeBtn').hidden = true;
+    return true;
+  }
+  wrong(c); return false;
+}
+function wrong(c){
+  box.classList.remove('bad'); void box.offsetWidth; box.classList.add('bad');
+  const el = chars[cur().pos];
+  if(el){ el.classList.remove('oops'); void el.offsetWidth; el.classList.add('oops'); setTimeout(()=>el.classList.remove('oops'), 400); }
+  const want = T[cur().pos];
+  say(`That was "${c===' '?'space':c}". This word needs "${want===' '?'space':want}" next. Follow the glowing key.`);
+  $('msg').dataset.bad = '1';
+}
+function consume(){
+  const v = fixQuotes(inp.value); inp.value = '';
+  for(const c of Array.from(v)){ if(!typeChar(c)) break; }
+}
+inp.addEventListener('input', e => { if(e.isComposing) return; consume(); });
+inp.addEventListener('compositionend', () => setTimeout(consume, 0));
+inp.addEventListener('keydown', e => { if(e.key === 'Enter') e.preventDefault(); });
+inp.addEventListener('focus', () => { box.classList.add('focus'); if(!$('msg').dataset.bad) say('Typing. Take your time.'); });
+inp.addEventListener('blur', () => { box.classList.remove('focus'); say('Click here to keep typing.'); });
+box.addEventListener('pointerdown', () => setTimeout(()=>inp.focus(), 0));
+
+function repDone(){
+  const p = cur(), n = p.count;
+  box.classList.remove('rep'); void box.offsetWidth; box.classList.add('rep');
+  renderDots(); renderTabs();
+  if(n >= 55){ render(); finish(true); return; }
+  if(n % 5 === 0){
+    applyStage(); const st = STAGES[stageOf(n)];
+    toast(`Stage ${stageOf(n)+1}: ${st.n}`, st.t);
+    burst(160, true);
+  } else burst(40, false);
+  say(n % 5 === 0 ? `${n} done. New look!` : `${n} done. Again, same mantra.`);
+  renderText(); guide();
+}
+function toast(t, s){
+  $('toastT').textContent = t; $('toastS').textContent = s;
+  $('toast').classList.add('show'); clearTimeout(toast.t);
+  toast.t = setTimeout(()=>$('toast').classList.remove('show'), 1900);
+}
+
+/* ---------- confetti ---------- */
+const cv = $('fx'), cx = cv.getContext('2d'); let parts = [], raf = 0;
+function burst(n, big){
+  if(reduce) return;
+  const dpr = devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  cv.width = W*dpr; cv.height = H*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
+  const r = box.getBoundingClientRect(); const cs = getComputedStyle(document.body);
+  const cols = [cs.getPropertyValue('--accent').trim(), ...Object.values(FC)];
+  for(let i=0;i<n;i++) parts.push(big
+    ? {x:Math.random()*W, y:-20-Math.random()*H*.3, vx:(Math.random()-.5)*3, vy:Math.random()*3+2}
+    : {x:r.left+r.width*(.2+Math.random()*.6), y:r.top+r.height/2, vx:(Math.random()-.5)*10, vy:-(Math.random()*7+3)});
+  parts.slice(-n).forEach((q,i)=>Object.assign(q,{g:.18, s:Math.random()*7+5, c:cols[i%cols.length], a:Math.random()*6, va:(Math.random()-.5)*.3, life:0}));
+  if(!raf) raf = requestAnimationFrame(tick);
+}
+function tick(){
+  const W = innerWidth, H = innerHeight; cx.clearRect(0,0,W,H);
+  parts = parts.filter(q => q.y < H+30 && q.life < 420);
+  for(const q of parts){ q.vy += q.g; q.vx *= .99; q.x += q.vx; q.y += q.vy; q.a += q.va; q.life++;
+    cx.save(); cx.translate(q.x,q.y); cx.rotate(q.a); cx.fillStyle = q.c; cx.fillRect(-q.s/2,-q.s/4,q.s,q.s/2); cx.restore(); }
+  raf = parts.length ? requestAnimationFrame(tick) : 0;
+}
+
+/* ---------- views ---------- */
+function show(view){
+  ['setup','practice','finished'].forEach(v => $(v).hidden = v !== view);
+}
+function finish(fresh){
+  const p = cur();
+  document.body.dataset.stage = '10';
+  show('finished');
+  const dayNo = (new Date().getDay()+6)%7 + 1;
+  $('finTitle').textContent = `${p.name}, today's 55 are done`;
+  $('finMantra').textContent = p.mantra;
+  $('finNote').textContent = dayNo === 7
+    ? `That was Sunday, the last day of this week (${p.days.length} of 7 days done). Pick a new mantra on ${fmtDay(nextMonday())}.`
+    : `${p.days.length} of 7 days done this week. Come back tomorrow for the next 55.`;
+  if(fresh){ burst(260, true); toast('55 of 55', 'Done for today. See you tomorrow.'); }
+}
+function render(){
+  rollAll();
+  const p = cur();
+  renderTabs();
+  $('changeBtn').hidden = !(p.mantra && !p.started && p.pos === 0);
+  if(!p.mantra || S.editing){
+    document.body.dataset.stage = '0';
+    show('setup');
+    $('setupTitle').textContent = `${p.name}, pick this week's mantra`;
+    if(S.editing) $('mantraIn').value = $('mantraIn').value || p.mantra;
+    $('cancelBtn').hidden = !(S.editing && p.mantra);
+    $('changeBtn').hidden = true;
+  } else if(p.count >= 55){
+    finish(false);
+  } else {
+    applyStage(); show('practice');
+    renderText(); renderDots(); guide();
+    say('Click here and start typing.'); delete $('msg').dataset.bad;
+  }
+  const wk = parseYmd(p.week);
+  $('meta').innerHTML = `<span>Week of ${esc(fmtDay(wk,{month:'short',day:'numeric'}))}</span>` +
+    (p.mantra ? `<span>${p.days.length} of 7 days done</span><span>New mantra unlocks ${esc(fmtDay(nextMonday()))}</span>` : '');
+  const todayIdx = (new Date().getDay()+6)%7;
+  $('weekrow').hidden = !p.mantra;
+  $('weekrow').innerHTML = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((n,i)=>{
+    const d = new Date(wk); d.setDate(d.getDate()+i); const k = ymd(d);
+    const done = p.days.includes(k), isToday = i === todayIdx;
+    return `<div class="day${done?' done':''}${isToday?' today':''}"><b>${n}</b><span>${done?'55 done':isToday?(p.count+' of 55'):(i<todayIdx && k >= (p.startDay||p.day))?'missed':''}</span></div>`;
+  }).join('');
+  const h = p.history || [];
+  $('hist').hidden = !h.length;
+  $('histList').innerHTML = h.map(x => `<li><span>Week of ${esc(fmtDay(parseYmd(x.week),{month:'short',day:'numeric'}))}: <q>${esc(x.mantra)}</q></span><b>${x.days!=null ? esc(x.days)+' of 7 days' : (x.count>=55?'55 of 55':esc(x.count)+' of 55')}</b></li>`).join('');
+  $('guide').classList.toggle('off', !S.guide);
+  $('guideBody').hidden = !S.guide; $('guideBtn').hidden = !S.guide; $('guideShow').hidden = S.guide;
+  $('hint').hidden = !S.guide; $('hint2').hidden = !S.guide;
+}
+
+$('chips').innerHTML = SUGGEST.map(s=>`<button type="button">${esc(s)}</button>`).join('');
+$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ $('mantraIn').value = b.textContent; $('mantraIn').focus(); } });
+$('lockBtn').addEventListener('click', () => {
+  const v = cleanMantra($('mantraIn').value);
+  if(v.length < 2){ $('mantraIn').focus(); $('mantraIn').placeholder = 'Write a mantra first, or tap one of the ideas below'; return; }
+  const p = cur(); p.mantra = v; p.count = 0; p.pos = 0; p.startDay = ymd(new Date()); S.editing = false; $('mantraIn').value = '';
+  save(); render(); toast('Mantra locked', '55 a day, every day this week.'); setTimeout(()=>inp.focus(), 50);
+});
+$('cancelBtn').addEventListener('click', () => { S.editing = false; $('mantraIn').value=''; render(); });
+$('changeBtn').addEventListener('click', () => { S.editing = true; $('mantraIn').value = cur().mantra; render(); $('mantraIn').focus(); });
+$('tabs').addEventListener('click', e => {
+  const t = e.target.closest('.tab');
+  if(t){ S.active = +t.dataset.i; S.editing = false; S.renaming = false; save(); render(); return; }
+  if(e.target.id === 'renameBtn'){ S.renaming = true; renderTabs(); $('nameIn').focus(); $('nameIn').select(); return; }
+  if(e.target.id === 'nameSave') saveName();
+});
+function saveName(){ const v = $('nameIn').value.trim(); if(v) cur().name = v.slice(0,20); S.renaming = false; save(); render(); }
+$('tabs').addEventListener('keydown', e => { if(e.target.id==='nameIn' && e.key==='Enter') saveName(); if(e.target.id==='nameIn' && e.key==='Escape'){ S.renaming=false; renderTabs(); } });
+$('guideBtn').addEventListener('click', () => { S.guide = false; save(); render(); });
+$('guideShow').addEventListener('click', () => { S.guide = true; save(); render(); });
+document.addEventListener('visibilitychange', () => { if(!document.hidden && (cur().week !== weekKey() || cur().day !== ymd(new Date()))) render(); });
+
+render();
+}
+</script>
+</body>
+</html>
